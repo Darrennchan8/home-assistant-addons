@@ -11,6 +11,11 @@ cp "$here/repository.yaml" "$root/repository.yaml"
 
 yq -i '.name = "Claude Code" | .slug = "claude_code" | .panel_title = "Claude Code"' "$cfg"
 
+# Upstream anchors its backup_exclude patterns on the add-on's data folder,
+# whose name ends in the slug, so they have to follow the rename or they match
+# nothing and every backup carries the caches.
+yq -i 'with(select(.backup_exclude != null); .backup_exclude |= map(sub("^\\*_claude_terminal/"; "*_claude_code/")))' "$cfg"
+
 # Normalise upstream's map (short "share:rw" strings, or the deprecated
 # "config" type, which is homeassistant_config at /config), then put ours
 # first so unique_by keeps our entry for every type we define.

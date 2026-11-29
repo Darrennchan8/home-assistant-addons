@@ -70,10 +70,10 @@ schema:
 #     /usr/local/bin/claude runs and update_claude reinstalls in the
 #     background.
 backup_exclude:
-  - "*_claude_terminal/.cache"
-  - "*_claude_terminal/home/.claude/cache"
-  - "*_claude_terminal/home/.local/bin/claude"
-  - "*_claude_terminal/.local/share/claude/versions"
+  - '*_claude_code/.cache'
+  - '*_claude_code/home/.claude/cache'
+  - '*_claude_code/home/.local/bin/claude'
+  - '*_claude_code/.local/share/claude/versions'
 # Volume mappings for file access
 map:
   # Volume mappings this fork guarantees, matching Studio Code Server.

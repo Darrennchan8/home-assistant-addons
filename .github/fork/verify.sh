@@ -16,6 +16,16 @@ done
 # backup_exclude patterns are anchored on the data folder, named after the slug
 [ "$(yq '[.backup_exclude[]? | select(test("claude_terminal"))] | length' "$cfg")" = 0 ] \
     || { echo "backup_exclude still anchored on the old slug"; exit 1; }
-yq -e '.image | test("^ghcr.io/heytcass/")' "$cfg" > /dev/null \
-    || echo "::warning::image no longer points at heytcass's GHCR"
+# The fork's own image, at upstream's version plus the fork revision
+[ "$(yq '.image' "$cfg")" = "ghcr.io/darrennchan8/{arch}-addon-claude-code" ] \
+    || { echo "image not pointed at the fork's GHCR"; exit 1; }
+rev=$(tr -d '[:space:]' < "$here/image/REVISION")
+grep -Eq "^[0-9]+\.[0-9]+\.[0-9]+\.${rev}\$" <<< "$(yq '.version' "$cfg")" \
+    || { echo "version $(yq '.version' "$cfg") is not <upstream x.y.z>.${rev}"; exit 1; }
+[ "$(yq '.schema.enable_codex_remote_control' "$cfg")" = "bool?" ] \
+    || { echo "enable_codex_remote_control missing from schema"; exit 1; }
+yq -e '.backup_exclude[] | select(. == "*_claude_code/home/.codex/packages")' "$cfg" > /dev/null \
+    || { echo "Codex daemon install not excluded from backups"; exit 1; }
+[ "$(grep -c '<!-- fork:codex' "$here/../../claude-terminal/DOCS.md")" = 1 ] \
+    || { echo "Codex section missing from DOCS.md, or added twice"; exit 1; }
 echo "overlay OK"

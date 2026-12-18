@@ -1,12 +1,12 @@
 ---
 name: "Claude Code"
-description: "Web terminal with Anthropic's Claude Code CLI and persistent auth"
-version: "2.7.0"
+description: "Web terminal with Anthropic's Claude Code CLI and OpenAI Codex, with persistent auth"
+version: "2.7.0.1"
 slug: "claude_code"
 init: false
 # Prebuilt images on GHCR — the Supervisor pulls these instead of building
 # locally (no build OOM, no image blobs in backups). Tag = version below.
-image: "ghcr.io/heytcass/{arch}-addon-claude-terminal"
+image: "ghcr.io/darrennchan8/{arch}-addon-claude-code"
 # Supported architectures (armv7 dropped in 2.5.0: HAOS dropped 32-bit ARM,
 # and neither Claude Code native builds nor managed Python exist for it)
 arch:
@@ -41,6 +41,7 @@ options:
   ha_mcp_version: "7.11.0"
   persistent_apk_packages: []
   persistent_pip_packages: []
+  enable_codex_remote_control: false
 schema:
   auto_launch_claude: bool?
   claude_auto_update: bool?
@@ -56,6 +57,7 @@ schema:
     - str
   persistent_pip_packages:
     - str
+  enable_codex_remote_control: bool?
 # Left out of HA backups: everything here is rebuilt or downloaded again.
 # Supervisor tests each pattern with PurePath.match against the file's full
 # path, which matches from the right, so each one is anchored on the data
@@ -74,6 +76,7 @@ backup_exclude:
   - '*_claude_code/home/.claude/cache'
   - '*_claude_code/home/.local/bin/claude'
   - '*_claude_code/.local/share/claude/versions'
+  - '*_claude_code/home/.codex/packages'
 # Volume mappings for file access
 map:
   # Volume mappings this fork guarantees, matching Studio Code Server.

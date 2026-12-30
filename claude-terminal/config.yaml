@@ -1,7 +1,7 @@
 ---
 name: "Claude Code"
 description: "Web terminal with Anthropic's Claude Code CLI and OpenAI Codex, with persistent auth"
-version: "2.7.0.1"
+version: "2.7.0.2"
 slug: "claude_code"
 init: false
 # Prebuilt images on GHCR — the Supervisor pulls these instead of building
@@ -77,6 +77,11 @@ backup_exclude:
   - '*_claude_code/home/.local/bin/claude'
   - '*_claude_code/.local/share/claude/versions'
   - '*_claude_code/home/.codex/packages'
+  - '*_claude_code/home/.codex/sessions'
+  - '*_claude_code/home/.codex/thread_history_*'
+  - '*_claude_code/home/.local/lib/node_modules/@openai'
+  - '*_claude_code/home/.local/bin/codex'
+  - '*_claude_code/.local/share/uv/python'
 # Volume mappings for file access
 map:
   # Volume mappings this fork guarantees, matching Studio Code Server.

@@ -30,10 +30,17 @@ yq -i '.options.enable_codex_remote_control = false | .schema.enable_codex_remot
 # whose name ends in the slug, so they have to follow the rename or they match
 # nothing and every backup carries the caches.
 yq -i 'with(select(.backup_exclude != null); .backup_exclude |= map(sub("^\\*_claude_terminal/"; "*_claude_code/")))' "$cfg"
-# The Codex remote-control daemon's self-updating install (~400 MB), rebuilt
-# from the bundled CLI on the next start
-yq -i 'with(select((.backup_exclude // []) | contains(["*_claude_code/home/.codex/packages"]) | not);
-  .backup_exclude += ["*_claude_code/home/.codex/packages"])' "$cfg"
+# Codex data that doesn't belong in backups: the remote-control daemon's
+# self-updating install (~400 MB, rebuilt from the bundled CLI on the next
+# start), session history (grows without limit; the owner doesn't need it
+# after a restore), and a Codex installed with npm into ~/.local together with
+# its launcher (the image bundles one). Also uv's Python builds, which uv
+# downloads again when needed.
+for p in home/.codex/packages home/.codex/sessions 'home/.codex/thread_history_*' \
+         home/.local/lib/node_modules/@openai home/.local/bin/codex .local/share/uv/python; do
+    P="*_claude_code/$p" yq -i 'with(select((.backup_exclude // []) | contains([strenv(P)]) | not);
+      .backup_exclude += [strenv(P)])' "$cfg"
+done
 
 # Normalise upstream's map (short "share:rw" strings, or the deprecated
 # "config" type, which is homeassistant_config at /config), then put ours

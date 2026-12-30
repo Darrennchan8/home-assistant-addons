@@ -24,8 +24,10 @@ grep -Eq "^[0-9]+\.[0-9]+\.[0-9]+\.${rev}\$" <<< "$(yq '.version' "$cfg")" \
     || { echo "version $(yq '.version' "$cfg") is not <upstream x.y.z>.${rev}"; exit 1; }
 [ "$(yq '.schema.enable_codex_remote_control' "$cfg")" = "bool?" ] \
     || { echo "enable_codex_remote_control missing from schema"; exit 1; }
-yq -e '.backup_exclude[] | select(. == "*_claude_code/home/.codex/packages")' "$cfg" > /dev/null \
-    || { echo "Codex daemon install not excluded from backups"; exit 1; }
+for p in home/.codex/packages home/.codex/sessions 'home/.codex/thread_history_*'; do
+    P="*_claude_code/$p" yq -e '.backup_exclude[] | select(. == strenv(P))' "$cfg" > /dev/null \
+        || { echo "$p not excluded from backups"; exit 1; }
+done
 [ "$(grep -c '<!-- fork:codex' "$here/../../claude-terminal/DOCS.md")" = 1 ] \
     || { echo "Codex section missing from DOCS.md, or added twice"; exit 1; }
 echo "overlay OK"
